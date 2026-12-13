@@ -1,0 +1,2957 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AI Story Studio v3.0 - สตูดิโอสร้างละครสั้นและคลิปเล่าเรื่องอัตโนมัติ</title>
+
+  <!-- PWA & Mobile Home-Screen Meta Tags -->
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StoryStudio" />
+  <link id="dynamicManifest" rel="manifest" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-2: #1b2438;
+      --border: #2a3652;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: white;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .version-badge {
+      font-size: 0.68rem;
+      background: rgba(168, 85, 247, 0.25);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .brand p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status-pill.connected {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-install {
+      background: linear-gradient(135deg, var(--accent), #0d9488);
+      color: white;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-install:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-install.installed {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.4);
+      box-shadow: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 11px 6px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-height: 62px;
+      justify-content: center;
+    }
+
+    .step-btn:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .step-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(79, 70, 229, 0.14));
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.22);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--primary);
+      color: white;
+    }
+
+    .step-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .step-label {
+        font-size: 0.7rem;
+      }
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .api-bar {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: white;
+      background: rgba(99, 102, 241, 0.18);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.87rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: white;
+      text-decoration: none;
+      min-height: 40px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-autopilot {
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      box-shadow: 0 4px 18px rgba(236, 72, 153, 0.35);
+      font-weight: 600;
+    }
+
+    .btn-autopilot:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-purple {
+      background: var(--purple);
+    }
+
+    .btn-purple:hover:not(:disabled) {
+      background: #9333ea;
+    }
+
+    .btn-amber {
+      background: #d97706;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      min-height: 34px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .scene-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .scene-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scene-badge {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: #a5b4fc;
+    }
+
+    .cast-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.8fr 1.1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: rgba(11, 15, 25, 0.55);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .cast-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .autopilot-progress {
+      display: none;
+      margin-top: 14px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .autopilot-progress.active {
+      display: block;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--pink), var(--accent));
+      transition: width 0.3s ease;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .media-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-preview {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .media-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .sfx-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 4px;
+    }
+
+    .canvas-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    canvas#previewCanvas {
+      background: #000;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+      max-height: 58vh;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .mixer-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .mixer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .mixer-row label {
+      margin: 0;
+      min-width: 155px;
+      font-size: 0.84rem;
+    }
+
+    .mixer-row input[type="range"] {
+      flex: 1;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .install-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.83rem;
+    }
+
+    .install-step strong {
+      color: #34d399;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      right: 16px;
+      left: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #1e293b;
+      color: white;
+      border: 1px solid var(--primary);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">AI</div>
+        <div>
+          <h1>AI Story Studio <span class="version-badge">v3.0 Short Drama & PWA</span></h1>
+          <p>สตูดิโอสร้างละครสั้นและคลิปเล่าเรื่องอัตโนมัติครบทุกขั้นตอน พร้อมติดตั้งบนมือถือ</p>
+        </div>
+      </div>
+      <div class="api-bar">
+        <span id="apiStatusPill" class="status-pill">โหมดทดลองใช้ (Demo Mode)</span>
+        <button id="btnInstallApp" class="btn btn-install btn-sm" onclick="handleInstallClick()">
+          📲 ติดตั้งแอป (Install App)
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleApiModal(true)">🔑 ตั้งค่า API Key</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 4-Step Navigation -->
+    <div class="stepper">
+      <button class="step-btn active" data-step="1" onclick="goStep(1)">
+        <span class="step-num">1</span>
+        <span class="step-label">ไอเดียและตัวละคร</span>
+      </button>
+      <button class="step-btn" data-step="2" onclick="goStep(2)">
+        <span class="step-num">2</span>
+        <span class="step-label">บทละคร & Prompt</span>
+      </button>
+      <button class="step-btn" data-step="3" onclick="goStep(3)">
+        <span class="step-num">3</span>
+        <span class="step-label">ภาพ พากย์ ดนตรี SFX</span>
+      </button>
+      <button class="step-btn" data-step="4" onclick="goStep(4)">
+        <span class="step-num">4</span>
+        <span class="step-label">มิกซ์เสียง & ส่งออก</span>
+      </button>
+    </div>
+
+    <!-- ==================== STEP 1 ==================== -->
+    <section id="step-1" class="panel active">
+      <h2 class="panel-title">ขั้นตอนที่ 1: ป้อนไอเดียละครสั้น / เรื่องเล่า และกำหนดตัวละคร</h2>
+      <p class="panel-sub">ป้อนข้อความหรือไอเดียสั้นๆ แล้วกดสร้างอัตโนมัติครบทุกขั้นตอน หรือเลือกปรับแต่งทีละขั้นตอนได้</p>
+
+      <div class="form-group">
+        <label for="topicInput">หัวข้อเรื่องราว / พล็อตละครสั้น</label>
+        <textarea id="topicInput" placeholder="เช่น พนักงานร้านกาแฟช่วยคุณลุงเก็บเงินตก โดยไม่รู้ว่าคุณลุงคือเจ้าของบริษัทที่กำลังมาสัมภาษณ์งาน...">พนักงานร้านกาแฟหนุ่มช่วยคุณลุงเก็บกระเป๋าเงินที่ตกหน้าร้าน โดยไม่รู้ว่าคุณลุงคือประธานบริษัทใหญ่ที่กำลังทดสอบน้ำใจพนักงานใหม่</textarea>
+        <div class="preset-chips">
+          <button type="button" class="chip" onclick="applyPreset('drama')">ละครสั้นหักมุม: คุณลุงกับกระเป๋าเงิน</button>
+          <button type="button" class="chip" onclick="applyPreset('bike')">สาระน่ารู้: 3 เคล็ดลับดูแลรถมอเตอร์ไซค์</button>
+          <button type="button" class="chip" onclick="applyPreset('mystery')">ลึกลับ: ปริศนาเมืองโบราณใต้บาดาล</button>
+          <button type="button" class="chip" onclick="applyPreset('fable')">นิทานสอนใจ: ช่างตีเหล็กกับดาบเล่มสุดท้าย</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="form-group">
+          <label for="aspectRatio">สัดส่วนวิดีโอ</label>
+          <select id="aspectRatio">
+            <option value="9:16" selected>9:16 แนวตั้ง (TikTok / Reels)</option>
+            <option value="16:9">16:9 แนวนอน (YouTube)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="visualStyle">สไตล์ภาพ</label>
+          <select id="visualStyle">
+            <option value="Cinematic Realistic" selected>Cinematic Realistic (สมจริงระดับหนัง)</option>
+            <option value="2D Cel-Shaded Retro Anime">2D Cel-Shaded Retro Anime</option>
+            <option value="3D Pixar-Style Animation">3D Pixar-Style Animation</option>
+            <option value="Watercolor Storybook">Watercolor Storybook</option>
+            <option value="Minimalist Infographic">Minimalist Infographic</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sceneCount">จำนวนฉาก</label>
+          <select id="sceneCount">
+            <option value="3">3 ฉาก (~15 วินาที)</option>
+            <option value="4" selected>4 ฉาก (~20 วินาที)</option>
+            <option value="5">5 ฉาก (~25 วินาที)</option>
+            <option value="6">6 ฉาก (~30 วินาที)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bgmStyleStep1">แนวดนตรีประกอบ (BGM)</label>
+          <select id="bgmStyleStep1" onchange="syncBgmStyle(this.value)">
+            <option value="Warm Acoustic Storytelling" selected>Warm Acoustic Storytelling (อบอุ่น ซึ้งใจ)</option>
+            <option value="Cinematic Epic">Cinematic Epic (ตื่นเต้น หักมุม)</option>
+            <option value="Upbeat Tech & Info">Upbeat Tech & Info (จังหวะสนุก ทันสมัย)</option>
+            <option value="Mystery & Suspense">Mystery & Suspense (ลึกลับ น่าค้นหา)</option>
+            <option value="Lo-Fi Chill Beat">Lo-Fi Chill Beat (สบายๆ ผ่อนคลาย)</option>
+            <option value="None">None (ไม่ใส่ดนตรีประกอบ)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Multi-Character Cast & Voice DNA -->
+      <div class="scene-card" style="border-color: rgba(168, 85, 247, 0.35);">
+        <div class="scene-header">
+          <span class="scene-badge" style="color:#d8b4fe;">รายชื่อตัวละคร & Voice DNA (คุมหน้าตาและแยกเสียงพูด)</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addCastMember()">+ เพิ่มตัวละคร</button>
+        </div>
+        <div id="castContainer"></div>
+      </div>
+
+      <!-- Auto-Pilot Progress Bar -->
+      <div id="autoPilotBox" class="autopilot-progress">
+        <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:500;">
+          <span id="autoPilotText">กำลังดำเนินการสร้างละครสั้นอัตโนมัติ...</span>
+          <span id="autoPilotPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="autoPilotFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnGenerateScript" class="btn btn-secondary" onclick="generateStoryboard()">
+          สร้างเฉพาะบทและสตอรี่บอร์ด &rarr;
+        </button>
+        <button id="btnAutoPilot" class="btn btn-autopilot" onclick="runAutoPilot()">
+          ✨ สร้างครบทุกขั้นตอนอัตโนมัติในปุ่มเดียว (Auto-Pilot)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2 ==================== -->
+    <section id="step-2" class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 class="panel-title">ขั้นตอนที่ 2: บทละคร สตอรี่บอร์ด และ Prompt ครบทุกมิติ</h2>
+          <p class="panel-sub" style="margin-bottom:0;">แก้ไขบทพูด อารมณ์ตัวละคร มุมกล้อง ซาวด์เอฟเฟกต์ และคัดลอก Image / Video Prompt ได้ทันที</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-purple btn-sm" onclick="copyProductionSheet()">คัดลอกสคริปต์ & Prompt ทั้งเรื่อง</button>
+          <button class="btn btn-secondary btn-sm" onclick="addEmptyScene()">+ เพิ่มฉาก</button>
+        </div>
+      </div>
+
+      <div id="storyboardList"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(1)">&larr; ย้อนกลับ</button>
+        <button class="btn btn-primary" onclick="goStep(3)">ไปสร้างภาพ เสียงพากย์ ดนตรี & SFX &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3 ==================== -->
+    <section id="step-3" class="panel">
+      <h2 class="panel-title">ขั้นตอนที่ 3: สร้างภาพ เสียงพากย์แยกตัวละคร ดนตรีประกอบ และซาวด์เอฟเฟกต์</h2>
+      <p class="panel-sub">สร้างครบทั้ง 3 ระบบเสียง (Dialogue/Voiceover + BGM + SFX) และภาพประกอบทุกฉากในหน้าเดียว</p>
+
+      <!-- Track 1: Thai Voiceover -->
+      <div class="scene-card" style="border-color: rgba(16, 185, 129, 0.45);">
+        <div class="scene-header">
+          <span class="scene-badge" style="color:#34d399;">แทร็กที่ 1: เสียงพากย์ภาษาไทยแยกตัวละคร (AI Thai Voiceover)</span>
+          <span id="ttsStatus" style="font-size:0.8rem; color:var(--text-muted);">ยังไม่ได้สร้างเสียงพากย์</span>
+        </div>
+        <div class="grid-4">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="voiceSelect">เสียงหลัก / ผู้บรรยาย</label>
+            <select id="voiceSelect">
+              <option value="Puck">Puck (ชาย - นุ่มนวล เล่าเรื่องเพลิน)</option>
+              <option value="Charon">Charon (ชาย - ทุ้มลึก น่าเชื่อถือ)</option>
+              <option value="Fenrir">Fenrir (ชาย - มีพลัง ตื่นเต้น)</option>
+              <option value="Kore">Kore (หญิง - สดใส ชัดเจน)</option>
+              <option value="Aoede">Aoede (หญิง - อบอุ่น เป็นธรรมชาติ)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="speechRate">ความเร็ว (<span id="rateVal">1.0x</span>)</label>
+            <input type="range" id="speechRate" min="0.8" max="1.3" step="0.05" value="1.0" oninput="document.getElementById('rateVal').textContent=this.value+'x'" style="margin-top:8px;" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button id="btnGenAudio" class="btn btn-accent" style="width:100%;" onclick="generateAllVoiceover()">สร้างเสียงพากย์ทั้งเรื่อง</button>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <label class="btn btn-secondary" style="width:100%; margin:0; cursor:pointer;">
+              อัปโหลดไฟล์เสียงพากย์
+              <input type="file" accept="audio/*" style="display:none;" onchange="handleUploadVoiceover(event)" />
+            </label>
+          </div>
+        </div>
+        <div id="audioResultBox" style="margin-top:12px; display:none; align-items:center; gap:10px; flex-wrap:wrap;">
+          <audio id="fullAudioPlayer" controls style="height:36px; flex:1; min-width:220px;"></audio>
+          <a id="downloadWavLink" class="btn btn-secondary btn-sm" download="voiceover_thai.wav">ดาวน์โหลด .wav</a>
+        </div>
+      </div>
+
+      <!-- Track 2: AI Background Music (BGM) -->
+      <div class="scene-card" style="border-color: rgba(168, 85, 247, 0.45);">
+        <div class="scene-header">
+          <span class="scene-badge" style="color:#d8b4fe;">แทร็กที่ 2: ดนตรีประกอบพื้นหลัง (AI BGM Synthesizer)</span>
+          <span id="bgmStatus" style="font-size:0.8rem; color:var(--text-muted);">ยังไม่ได้สร้างดนตรี</span>
+        </div>
+        <div class="grid-3">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="bgmStyleStep3">แนวดนตรีประกอบ</label>
+            <select id="bgmStyleStep3" onchange="syncBgmStyle(this.value)">
+              <option value="Warm Acoustic Storytelling" selected>Warm Acoustic Storytelling (อบอุ่น ซึ้งใจ)</option>
+              <option value="Cinematic Epic">Cinematic Epic (ตื่นเต้น หักมุม)</option>
+              <option value="Upbeat Tech & Info">Upbeat Tech & Info (จังหวะสนุก ทันสมัย)</option>
+              <option value="Mystery & Suspense">Mystery & Suspense (ลึกลับ น่าค้นหา)</option>
+              <option value="Lo-Fi Chill Beat">Lo-Fi Chill Beat (สบายๆ ผ่อนคลาย)</option>
+              <option value="None">None (ไม่ใส่ดนตรีประกอบ)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="bgmMoodPrompt">คำอธิบายอารมณ์ดนตรีเพิ่มเติม</label>
+            <input type="text" id="bgmMoodPrompt" value="จังหวะนุ่มนวล ไม่กลบเสียงพูด สร้างบรรยากาศน่าติดตาม" placeholder="เช่น จังหวะตื่นเต้นเร้าใจ หรือ อบอุ่นผ่อนคลาย..." />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="bgmVolumeStep3">ระดับเสียงดนตรี (<span id="bgmVolLabel3">22%</span>)</label>
+            <input type="range" id="bgmVolumeStep3" min="0" max="100" value="22" oninput="syncBgmVolume(this.value)" style="margin-top:8px;" />
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center;">
+          <button id="btnGenBgm" class="btn btn-purple btn-sm" onclick="generateBgmTrack()">สังเคราะห์ดนตรีประกอบอัตโนมัติ</button>
+          <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer;">
+            อัปโหลดเพลง BGM
+            <input type="file" accept="audio/*" style="display:none;" onchange="handleUploadBgm(event)" />
+          </label>
+          <a id="downloadBgmLink" class="btn btn-secondary btn-sm" style="display:none;" download="bgm_track.wav">ดาวน์โหลด BGM .wav</a>
+        </div>
+        <div id="bgmPlayerBox" style="margin-top:10px; display:none;">
+          <audio id="bgmAudioPlayer" controls style="height:36px; width:100%;"></audio>
+        </div>
+      </div>
+
+      <!-- Track 3 & Visuals: Per-Scene Images + SFX -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:18px; background:var(--surface-2); padding:12px 14px; border-radius:12px; border:1px solid var(--border);">
+        <div>
+          <h3 style="font-size:0.98rem; font-weight:600; color:#fbbf24;">แทร็กที่ 3: ภาพประกอบและซาวด์เอฟเฟกต์รายฉาก (Per-Scene Visuals & SFX)</h3>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+            <span style="font-size:0.8rem; color:var(--text-muted);">ความดัง SFX รวม: <strong id="sfxVolLabel3" style="color:white;">55%</strong></span>
+            <input type="range" id="sfxVolumeStep3" min="0" max="100" value="55" oninput="syncSfxVolume(this.value)" style="width:130px;" />
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnGenAllSfx" class="btn btn-amber btn-sm" onclick="generateAllSfx()">สร้าง SFX ทุกฉากอัตโนมัติ</button>
+          <button id="btnGenAllImages" class="btn btn-primary btn-sm" onclick="generateAllImages()">สร้างภาพทุกฉากอัตโนมัติ</button>
+        </div>
+      </div>
+
+      <div id="visualsGrid" class="media-grid"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(2)">&larr; ย้อนกลับ</button>
+        <button class="btn btn-primary" onclick="goStep(4)">ไปหน้ามิกซ์เสียงและส่งออกคลิป &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4 ==================== -->
+    <section id="step-4" class="panel">
+      <h2 class="panel-title">ขั้นตอนที่ 4: มิกซ์เสียง 3 แทร็ก พรีวิว และส่งออกวิดีโอ</h2>
+      <p class="panel-sub">ปรับสมดุลเสียงพากย์ ดนตรีประกอบ และซาวด์เอฟเฟกต์แบบเรียลไทม์ ก่อนส่งออกเป็นไฟล์วิดีโอพร้อมเสียงครบสมบูรณ์</p>
+
+      <div class="canvas-stage">
+        <canvas id="previewCanvas" width="540" height="960"></canvas>
+
+        <!-- Real-Time 3-Track Audio Mixer -->
+        <div class="mixer-card">
+          <div style="font-weight:600; font-size:0.92rem; margin-bottom:8px; color:#a5b4fc;">แผงมิกซ์เสียง (3-Track Audio Mixer)</div>
+          <div class="mixer-row">
+            <label>เสียงพากย์ (Voiceover): <strong id="mixVoiceVal">100%</strong></label>
+            <input type="range" id="mixVoiceSlider" min="0" max="120" value="100" oninput="updateMixerVolumes()" />
+          </div>
+          <div class="mixer-row">
+            <label>ดนตรีประกอบ (BGM): <strong id="mixBgmVal">22%</strong></label>
+            <input type="range" id="mixBgmSlider" min="0" max="100" value="22" oninput="syncBgmVolume(this.value)" />
+          </div>
+          <div class="mixer-row">
+            <label>ซาวด์เอฟเฟกต์ (SFX): <strong id="mixSfxVal">55%</strong></label>
+            <input type="range" id="mixSfxSlider" min="0" max="100" value="55" oninput="syncSfxVolume(this.value)" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center;">
+          <button id="btnPlayPreview" class="btn btn-primary" onclick="togglePlayPreview()">เล่นพรีวิวพร้อมเสียงทั้งหมด</button>
+          <button class="btn btn-secondary" onclick="restartPreview()">เริ่มใหม่</button>
+          <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; background:var(--surface-2); padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
+            <input type="checkbox" id="toggleSpeakerTag" checked onchange="drawCurrentFrame()" />
+            <span>แสดงชื่อตัวละคร</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; background:var(--surface-2); padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
+            <input type="checkbox" id="toggleSubtitles" checked onchange="drawCurrentFrame()" />
+            <span>แสดงซับไตเติลไทย</span>
+          </label>
+          <button id="btnDownloadMixedWav" class="btn btn-purple" onclick="downloadMasterMixedWav()">ดาวน์โหลดไฟล์เสียงมิกซ์รวม (.wav)</button>
+          <button id="btnExportVideo" class="btn btn-accent" onclick="exportVideo()">บันทึกไฟล์วิดีโอพร้อมเสียง (.webm)</button>
+        </div>
+
+        <p id="exportStatus" style="font-size:0.84rem; color:var(--text-muted); text-align:center;"></p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(3)">&larr; ย้อนกลับ</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Install App & Download Modal -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.08rem; color:#34d399;">📲 ติดตั้ง AI Story Studio v3.0 ลงโทรศัพท์</h3>
+        <button class="btn btn-secondary btn-sm" onclick="toggleInstallModal(false)">ปิด</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+        คุณสามารถบันทึกไฟล์แอปไว้ในเครื่อง หรือสร้างไอคอนทางลัดบนหน้าจอโฮมเพื่อเปิดใช้งานแบบเต็มหน้าจอได้ทันทีครับ
+      </p>
+
+      <div style="margin-bottom:14px;">
+        <button class="btn btn-accent" style="width:100%;" onclick="downloadSelfHtml()">
+          ⬇️ ดาวน์โหลดไฟล์แอปเก็บลงโทรศัพท์ (AI_Story_Studio_v3.html)
+        </button>
+      </div>
+
+      <div class="install-step">
+        <strong>1. สำหรับมือถือ Android (Google Chrome)</strong>
+        แตะที่ปุ่ม <b>จุด 3 จุด (⋮)</b> มุมขวาบนของเบราว์เซอร์ &rarr; เลือก <b>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</b> หรือ <b>"ติดตั้งแอป" (Install app)</b>
+      </div>
+
+      <div class="install-step">
+        <strong>2. สำหรับ iPhone / iPad (Safari)</strong>
+        แตะที่ปุ่ม <b>แชร์ (Share ⬆️)</b> ด้านล่างหน้าจอ &rarr; เลื่อนลงแล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</b>
+      </div>
+
+      <div class="install-step" style="margin-bottom:0;">
+        <strong>3. เคล็ดลับให้ติดตั้งเป็นแอปสมบูรณ์ (PWA)</strong>
+        หากนำไฟล์ <code>index.html</code> นี้ไปวางบน <b>GitHub Pages</b> แล้วเปิดลิงก์ผ่าน Chrome ปุ่ม <b>"ติดตั้งแอป"</b> ด้านบนจะเด้งหน้าต่างติดตั้งแอปแบบ Native ให้อัตโนมัติครับ
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem; margin-bottom:6px;">ตั้งค่า Gemini API Key</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+        คีย์จะถูกบันทึกไว้ในเบราว์เซอร์ของคุณเท่านั้น หากยังไม่ใส่ สามารถใช้งานในโหมดทดลอง (Demo Mode) ได้ครบทุกขั้นตอนรวมถึงสร้างดนตรีและซาวด์เอฟเฟกต์ครับ
+      </p>
+      <div class="form-group">
+        <label for="apiKeyInput">Gemini API Key (AIza...)</label>
+        <input type="password" id="apiKeyInput" placeholder="วาง API Key ของคุณที่นี่..." />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-secondary btn-sm" onclick="clearApiKey()">ล้างคีย์</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleApiModal(false)">ปิด</button>
+        <button class="btn btn-primary btn-sm" onclick="saveApiKey()">บันทึกคีย์</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================
+    // PWA DYNAMIC MANIFEST, ICONS & INSTALL PROMPT HANDLER
+    // =========================================================
+    let deferredInstallPrompt = null;
+
+    function createAppIconDataUrl(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#6366f1');
+      grad.addColorStop(0.55, '#8b5cf6');
+      grad.addColorStop(1, '#ec4899');
+
+      const r = size * 0.22;
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Film / Play emblem
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.round(size * 0.34)}px Prompt, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('AI', size * 0.5, size * 0.46);
+
+      ctx.font = `600 ${Math.round(size * 0.13)}px Prompt, sans-serif`;
+      ctx.fillStyle = '#e0e7ff';
+      ctx.fillText('STUDIO', size * 0.5, size * 0.72);
+
+      return c.toDataURL('image/png');
+    }
+
+    function initPwaSupport() {
+      try {
+        const icon192 = createAppIconDataUrl(192);
+        const icon512 = createAppIconDataUrl(512);
+
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = icon192;
+
+        const manifestObj = {
+          name: 'AI Story Studio v3.0 - สตูดิโอสร้างละครสั้น',
+          short_name: 'StoryStudio',
+          description: 'สตูดิโอสร้างคลิปละครสั้นและวิดีโอเล่าเรื่องครบทุกขั้นตอนด้วย AI',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          theme_color: '#0b0f19',
+          background_color: '#0b0f19',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('dynamicManifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        // Register lightweight inline service worker on HTTPS / localhost
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {});
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA setup notice:', err);
+      }
+
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        markAppInstalled();
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) {
+        btn.innerHTML = '📲 ติดตั้งแอปลงเครื่องทันที';
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      markAppInstalled();
+      showToast('ติดตั้ง AI Story Studio v3.0 ลงหน้าจอโฮมเรียบร้อยแล้ว!');
+    });
+
+    function markAppInstalled() {
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) {
+        btn.innerHTML = '✅ ติดตั้งแล้ว (Installed)';
+        btn.classList.add('installed');
+      }
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+      } else {
+        toggleInstallModal(true);
+      }
+    }
+
+    function toggleInstallModal(open) {
+      document.getElementById('installModal').classList.toggle('open', open);
+    }
+
+    function downloadSelfHtml() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'AI_Story_Studio_v3.html';
+        a.click();
+        showToast('กำลังดาวน์โหลดไฟล์ AI_Story_Studio_v3.html ลงโทรศัพท์...');
+      } catch (err) {
+        console.error(err);
+        showToast('ไม่สามารถบันทึกไฟล์ได้ กรุณาลองกดแชร์หรือบันทึกหน้าเว็บ');
+      }
+    }
+
+    // =========================================================
+    // GLOBAL STATE, CAST SYSTEM & SFX CATALOG
+    // =========================================================
+    const SFX_PRESETS = [
+      { id: 'whoosh', label: 'Whoosh (เสียงวูบเปลี่ยนฉาก)' },
+      { id: 'pop', label: 'Pop / Ding (เสียงป๊อป/ติ๊งแจ้งเตือน)' },
+      { id: 'heartbeat', label: 'Heartbeat (เสียงหัวใจเต้นตึกตัก)' },
+      { id: 'door', label: 'Door Knock (เสียงเคาะประตู)' },
+      { id: 'impact', label: 'Dramatic Impact (เสียงกระแทก/ตบโต๊ะ)' },
+      { id: 'engine', label: 'Engine Rev (เสียงเร่งเครื่องยนต์)' },
+      { id: 'wind', label: 'Wind & Nature (เสียงลมพัด/ธรรมชาติ)' },
+      { id: 'footsteps', label: 'Footsteps (เสียงฝีเท้าเดิน)' },
+      { id: 'thunder', label: 'Thunder (เสียงฟ้าร้อง/บรรยากาศ)' },
+      { id: 'sparkle', label: 'Magic Sparkle (เสียงวิบวับเฉลย/มหัศจรรย์)' },
+      { id: 'clock', label: 'Clock Tick (เสียงนาฬิกาเดินกดดัน)' },
+      { id: 'shutter', label: 'Camera Shutter (เสียงชัตเตอร์กล้อง)' }
+    ];
+
+    let castMembers = [
+      {
+        name: 'ต้น (บาริสต้าหนุ่ม)',
+        role: 'พระเอก จิตใจดี',
+        appearance: 'Young Thai man in his 20s, neat short black hair, wearing dark green barista apron over white shirt, warm sincere smile',
+        voice: 'Fenrir'
+      },
+      {
+        name: 'คุณลุงสมชาย',
+        role: 'ประธานบริษัทปลอมตัว',
+        appearance: 'Elderly Thai man in his 60s, graying hair, wearing simple faded collared shirt, kind wise eyes',
+        voice: 'Charon'
+      }
+    ];
+
+    let scenes = [];
+    let fullVoiceoverUrl = null;
+    let fullVoiceoverBlob = null;
+    let bgmUrl = null;
+    let bgmBlob = null;
+
+    let isPlaying = false;
+    let animFrameId = null;
+    let playStartTime = 0;
+    let activeSfxPlayers = [];
+    let lastTriggeredSfxScene = -1;
+
+    const SCENE_DURATION_SEC = 5;
+
+    // =========================================================
+    // INITIALIZATION & UI HELPERS
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initPwaSupport();
+      const savedKey = localStorage.getItem('ai_story_studio_api_key') || '';
+      document.getElementById('apiKeyInput').value = savedKey;
+      updateApiPill();
+      renderCastList();
+      buildDemoScenes();
+      renderStoryboard();
+      renderVisualsGrid();
+      resizeCanvas();
+      drawCurrentFrame();
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2900);
+    }
+
+    function toggleApiModal(open) {
+      document.getElementById('apiModal').classList.toggle('open', open);
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('ai_story_studio_api_key', val);
+      updateApiPill();
+      toggleApiModal(false);
+      showToast(val ? 'บันทึก Gemini API Key เรียบร้อยแล้ว' : 'เปลี่ยนเป็นโหมดทดลองใช้');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem('ai_story_studio_api_key');
+      document.getElementById('apiKeyInput').value = '';
+      updateApiPill();
+      showToast('ล้าง API Key เรียบร้อยแล้ว');
+    }
+
+    function getApiKey() {
+      return (localStorage.getItem('ai_story_studio_api_key') || '').trim();
+    }
+
+    function updateApiPill() {
+      const pill = document.getElementById('apiStatusPill');
+      if (getApiKey()) {
+        pill.textContent = 'เชื่อมต่อ Gemini API แล้ว';
+        pill.classList.add('connected');
+      } else {
+        pill.textContent = 'โหมดทดลองใช้ (Demo Mode)';
+        pill.classList.remove('connected');
+      }
+    }
+
+    function renderCastList() {
+      const container = document.getElementById('castContainer');
+      container.innerHTML = '';
+      castMembers.forEach((c, idx) => {
+        const row = document.createElement('div');
+        row.className = 'cast-row';
+        row.innerHTML = `
+          <input type="text" value="${escapeAttr(c.name)}" placeholder="ชื่อตัวละคร" onchange="updateCast(${idx}, 'name', this.value)" />
+          <input type="text" value="${escapeAttr(c.role)}" placeholder="บทบาท" onchange="updateCast(${idx}, 'role', this.value)" />
+          <input type="text" value="${escapeAttr(c.appearance)}" placeholder="ลักษณะตัวละคร (EN)" onchange="updateCast(${idx}, 'appearance', this.value)" />
+          <select onchange="updateCast(${idx}, 'voice', this.value)">
+            <option value="Puck" ${c.voice === 'Puck' ? 'selected' : ''}>Puck (ชาย นุ่มนวล)</option>
+            <option value="Charon" ${c.voice === 'Charon' ? 'selected' : ''}>Charon (ชาย ทุ้มลึก)</option>
+            <option value="Fenrir" ${c.voice === 'Fenrir' ? 'selected' : ''}>Fenrir (ชาย มีพลัง)</option>
+            <option value="Kore" ${c.voice === 'Kore' ? 'selected' : ''}>Kore (หญิง สดใส)</option>
+            <option value="Aoede" ${c.voice === 'Aoede' ? 'selected' : ''}>Aoede (หญิง อบอุ่น)</option>
+          </select>
+          ${castMembers.length > 1 ? `<button type="button" class="btn btn-secondary btn-sm" style="color:#f87171;" onclick="removeCastMember(${idx})">ลบ</button>` : '<span></span>'}
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateCast(idx, field, val) {
+      if (castMembers[idx]) castMembers[idx][field] = val;
+    }
+
+    function addCastMember() {
+      if (castMembers.length >= 4) {
+        showToast('เพิ่มตัวละครได้สูงสุด 4 ตัวละครครับ');
+        return;
+      }
+      const n = castMembers.length + 1;
+      castMembers.push({
+        name: `ตัวละครที่ ${n}`,
+        role: 'ตัวละครสมทบ',
+        appearance: `Thai character ${n}, modern casual outfit, expressive face`,
+        voice: ['Puck', 'Kore', 'Fenrir', 'Aoede'][n % 4]
+      });
+      renderCastList();
+    }
+
+    function removeCastMember(idx) {
+      castMembers.splice(idx, 1);
+      renderCastList();
+    }
+
+    function syncBgmStyle(val) {
+      document.getElementById('bgmStyleStep1').value = val;
+      document.getElementById('bgmStyleStep3').value = val;
+    }
+
+    function syncBgmVolume(val) {
+      document.getElementById('bgmVolumeStep3').value = val;
+      document.getElementById('mixBgmSlider').value = val;
+      document.getElementById('bgmVolLabel3').textContent = val + '%';
+      document.getElementById('mixBgmVal').textContent = val + '%';
+      updateMixerVolumes();
+    }
+
+    function syncSfxVolume(val) {
+      document.getElementById('sfxVolumeStep3').value = val;
+      document.getElementById('mixSfxSlider').value = val;
+      document.getElementById('sfxVolLabel3').textContent = val + '%';
+      document.getElementById('mixSfxVal').textContent = val + '%';
+      updateMixerVolumes();
+    }
+
+    function updateMixerVolumes() {
+      const voiceVol = Math.min(1, (parseInt(document.getElementById('mixVoiceSlider').value, 10) || 100) / 100);
+      const bgmVol = (parseInt(document.getElementById('mixBgmSlider').value, 10) || 0) / 100;
+      const sfxVol = (parseInt(document.getElementById('mixSfxSlider').value, 10) || 0) / 100;
+
+      document.getElementById('mixVoiceVal').textContent = document.getElementById('mixVoiceSlider').value + '%';
+      document.getElementById('mixBgmVal').textContent = document.getElementById('mixBgmSlider').value + '%';
+      document.getElementById('mixSfxVal').textContent = document.getElementById('mixSfxSlider').value + '%';
+
+      const voiceEl = document.getElementById('fullAudioPlayer');
+      if (voiceEl) voiceEl.volume = voiceVol;
+      const bgmEl = document.getElementById('bgmAudioPlayer');
+      if (bgmEl) bgmEl.volume = bgmVol;
+      activeSfxPlayers.forEach(a => { a.volume = sfxVol; });
+    }
+
+    function applyPreset(key) {
+      if (key === 'drama') {
+        document.getElementById('topicInput').value = 'พนักงานร้านกาแฟหนุ่มช่วยคุณลุงเก็บกระเป๋าเงินที่ตกหน้าร้าน โดยไม่รู้ว่าคุณลุงคือประธานบริษัทใหญ่ที่กำลังทดสอบน้ำใจพนักงานใหม่';
+        document.getElementById('visualStyle').value = 'Cinematic Realistic';
+        syncBgmStyle('Warm Acoustic Storytelling');
+        castMembers = [
+          { name: 'ต้น (บาริสต้าหนุ่ม)', role: 'พระเอก จิตใจดี', appearance: 'Young Thai man in his 20s, neat short black hair, wearing dark green barista apron, warm smile', voice: 'Fenrir' },
+          { name: 'คุณลุงสมชาย', role: 'ประธานบริษัท', appearance: 'Elderly Thai man in his 60s, graying hair, simple collared shirt, kind wise eyes', voice: 'Charon' }
+        ];
+      } else if (key === 'bike') {
+        document.getElementById('topicInput').value = '3 เคล็ดลับดูแลเครื่องยนต์และยางรถมอเตอร์ไซค์ก่อนออกทริปทางไกล';
+        document.getElementById('visualStyle').value = '2D Cel-Shaded Retro Anime';
+        syncBgmStyle('Upbeat Tech & Info');
+        castMembers = [
+          { name: 'ช่างเอก', role: 'ผู้เชี่ยวชาญรถ', appearance: 'Thai young rider man, short black hair, dark touring jacket and gloves', voice: 'Puck' }
+        ];
+      } else if (key === 'mystery') {
+        document.getElementById('topicInput').value = 'ปริศนาเมืองโบราณใต้บาดาลที่นักสำรวจค้นพบในคืนพระจันทร์เต็มดวง';
+        document.getElementById('visualStyle').value = 'Cinematic Realistic';
+        syncBgmStyle('Mystery & Suspense');
+        castMembers = [
+          { name: 'ดร.นพดล', role: 'นักโบราณคดี', appearance: 'Experienced Thai explorer, khaki vest, holding vintage lantern', voice: 'Charon' }
+        ];
+      } else {
+        document.getElementById('topicInput').value = 'นิทานสอนใจ: ช่างตีเหล็กกับดาบเล่มสุดท้ายที่สอนให้รู้คุณค่าของความอดทน';
+        document.getElementById('visualStyle').value = 'Watercolor Storybook';
+        syncBgmStyle('Warm Acoustic Storytelling');
+        castMembers = [
+          { name: 'ลุงมั่น', role: 'ช่างตีเหล็กชรา', appearance: 'Kind elderly Thai blacksmith in traditional workshop, warm smile', voice: 'Charon' }
+        ];
+      }
+      renderCastList();
+      showToast('โหลดตัวอย่างเรื่องราวและตัวละครเรียบร้อยแล้ว');
+    }
+
+    function goStep(step) {
+      stopPreview();
+      document.querySelectorAll('.step-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.step) === step);
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`step-${step}`).classList.add('active');
+
+      if (step === 2) renderStoryboard();
+      if (step === 3) renderVisualsGrid();
+      if (step === 4) {
+        resizeCanvas();
+        drawCurrentFrame();
+      }
+    }
+
+    // =========================================================
+    // ONE-CLICK AUTO-PILOT WORKFLOW
+    // =========================================================
+    async function runAutoPilot() {
+      const btnAuto = document.getElementById('btnAutoPilot');
+      const btnScript = document.getElementById('btnGenerateScript');
+      const box = document.getElementById('autoPilotBox');
+      const fill = document.getElementById('autoPilotFill');
+      const text = document.getElementById('autoPilotText');
+      const pct = document.getElementById('autoPilotPercent');
+
+      btnAuto.disabled = true;
+      btnScript.disabled = true;
+      box.classList.add('active');
+
+      const updateBar = (p, msg) => {
+        fill.style.width = p + '%';
+        pct.textContent = p + '%';
+        text.textContent = msg;
+      };
+
+      try {
+        updateBar(15, '1/5 กำลังเขียนบทละครและออกแบบฉาก...');
+        await generateStoryboard(true);
+
+        updateBar(40, '2/5 กำลังสร้างภาพประกอบทุกฉาก...');
+        await generateAllImages();
+
+        updateBar(65, '3/5 กำลังสร้างเสียงพากย์ภาษาไทย...');
+        await generateAllVoiceover();
+
+        updateBar(82, '4/5 กำลังสังเคราะห์ดนตรีประกอบ (BGM)...');
+        await generateBgmTrack();
+
+        updateBar(95, '5/5 กำลังสร้างซาวด์เอฟเฟกต์ประจำฉาก (SFX)...');
+        await generateAllSfx();
+
+        updateBar(100, 'เสร็จสมบูรณ์! กำลังเปิดหน้ามิกซ์เสียงและพรีวิวคลิป...');
+        showToast('สร้างละครสั้นอัตโนมัติครบทุกขั้นตอนเรียบร้อยแล้ว!');
+        setTimeout(() => {
+          box.classList.remove('active');
+          goStep(4);
+        }, 650);
+      } catch (err) {
+        console.error(err);
+        box.classList.remove('active');
+        showToast('เกิดข้อผิดพลาดระหว่างการทำงานอัตโนมัติ');
+      } finally {
+        btnAuto.disabled = false;
+        btnScript.disabled = false;
+      }
+    }
+
+    // =========================================================
+    // STORYBOARD & DEMO DATA
+    // =========================================================
+    function buildDemoScenes() {
+      const style = document.getElementById('visualStyle').value;
+      const count = parseInt(document.getElementById('sceneCount').value, 10) || 4;
+      const c0 = castMembers[0] || { name: 'ตัวละครหลัก', appearance: 'Thai young man' };
+      const c1 = castMembers[1] || c0;
+
+      const templates = [
+        {
+          location: 'หน้าร้านกาแฟยามเช้า',
+          speaker: c0.name,
+          emotion: 'ตกใจ / รีบเข้าไปช่วย',
+          narration: 'คุณลุงครับ! กระเป๋าเงินตกอยู่ตรงนี้ครับ ผมรีบเก็บมาคืนให้ ข้างในเอกสารสำคัญอยู่ครบนะครับ',
+          subtitle: 'คุณลุงครับ! กระเป๋าเงินตกอยู่ตรงนี้ครับ',
+          camera: 'Medium shot, smooth push-in',
+          sfxPreset: 'whoosh',
+          sfxPrompt: 'เสียงวูบเปิดฉากและเสียงบรรยากาศหน้าร้าน',
+          imagePrompt: `${style}, ${c0.appearance} picking up a leather wallet and handing it politely to ${c1.appearance} outside a cozy cafe in morning light, high detail`,
+          videoPrompt: `${style}, ${c0.appearance} stepping forward and handing wallet with warm smile to ${c1.appearance}, gentle morning breeze, slow camera push-in`
+        },
+        {
+          location: 'หน้าร้านกาแฟยามเช้า',
+          speaker: c1.name,
+          emotion: 'ซาบซึ้ง / ยิ้มอย่างภูมิใจ',
+          narration: 'ขอบใจมากนะพ่อหนุ่ม สมัยนี้คนซื่อสัตย์แบบเธอหายากจริงๆ ลุงขอเลี้ยงกาแฟตอบแทนสักแก้วได้ไหม',
+          subtitle: 'ขอบใจมากพ่อหนุ่ม คนซื่อสัตย์แบบเธอหายากจริงๆ',
+          camera: 'Close-up on expression, warm backlight',
+          sfxPreset: 'heartbeat',
+          sfxPrompt: 'เสียงหัวใจเต้นอบอุ่นสร้างอารมณ์ซาบซึ้ง',
+          imagePrompt: `${style}, close-up of ${c1.appearance} looking deeply grateful with a warm wise smile, golden sunlight rim light`,
+          videoPrompt: `${style}, close-up of ${c1.appearance} nodding gratefully and speaking warmly, soft natural eye movement, subtle dolly zoom`
+        },
+        {
+          location: 'ห้องประชุมใหญ่ บริษัทมหาชน',
+          speaker: c0.name,
+          emotion: 'ประหลาดใจสุดขีด',
+          narration: 'เอ๊ะ! คุณลุงเมื่อเช้านี้... ที่แท้ท่านคือประธานบริษัทที่เราเข้ามาสัมภาษณ์งานวันนี้เหรอครับเนี่ย!',
+          subtitle: 'ที่แท้คุณลุงคือประธานบริษัทตัวจริงเหรอครับ!',
+          camera: 'Dramatic reveal zoom-in',
+          sfxPreset: 'sparkle',
+          sfxPrompt: 'เสียงวิบวับเฉลยความจริงสุดหักมุม',
+          imagePrompt: `${style}, ${c0.appearance} eyes wide in pleasant shock seeing ${c1.appearance} sitting at the head of a modern executive boardroom`,
+          videoPrompt: `${style}, dramatic camera reveal from ${c0.appearance} surprised face to ${c1.appearance} smiling at executive desk, crisp cinematic lighting`
+        },
+        {
+          location: 'ห้องประชุมใหญ่ บริษัทมหาชน',
+          speaker: c1.name,
+          emotion: 'มั่นใจ / ยินดีต้อนรับ',
+          narration: 'ยินดีต้อนรับสู่บริษัทของเรานะ ความซื่อสัตย์คือคุณสมบัติอันดับหนึ่งที่เราตามหา เริ่มงานพรุ่งนี้ได้เลย!',
+          subtitle: 'ยินดีต้อนรับ! ความซื่อสัตย์คือสิ่งที่เราตามหา',
+          camera: 'Wide hero shot, slow zoom out',
+          sfxPreset: 'pop',
+          sfxPrompt: 'เสียงติ๊งสดใสปิดท้ายเรื่องอย่างประทับใจ',
+          imagePrompt: `${style}, ${c1.appearance} shaking hands warmly with ${c0.appearance} in bright modern office, inspiring uplifting mood`,
+          videoPrompt: `${style}, ${c1.appearance} and ${c0.appearance} shaking hands firmly with bright smiles, sunlight streaming through office windows, smooth camera pull-back`
+        }
+      ];
+
+      scenes = [];
+      for (let i = 0; i < count; i++) {
+        const item = templates[i % templates.length];
+        scenes.push({
+          id: i + 1,
+          location: item.location,
+          speaker: item.speaker,
+          emotion: item.emotion,
+          narration: item.narration,
+          subtitle: item.subtitle,
+          camera: item.camera,
+          sfxPreset: item.sfxPreset,
+          sfxPrompt: item.sfxPrompt,
+          sfxUrl: null,
+          sfxBlob: null,
+          imagePrompt: item.imagePrompt,
+          videoPrompt: item.videoPrompt,
+          imageDataUrl: createPlaceholderIllustration(i + 1, item.subtitle, style, item.speaker)
+        });
+      }
+    }
+
+    function createPlaceholderIllustration(index, subtitle, style, speaker) {
+      const ratio = document.getElementById('aspectRatio')?.value || '9:16';
+      const w = ratio === '9:16' ? 540 : 960;
+      const h = ratio === '9:16' ? 960 : 540;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      const palettes = [
+        ['#1e1b4b', '#312e81', '#6366f1'],
+        ['#064e3b', '#065f46', '#10b981'],
+        ['#451a03', '#78350f', '#f59e0b'],
+        ['#31102f', '#581c87', '#ec4899'],
+        ['#0f172a', '#1e293b', '#38bdf8'],
+        ['#3f1d2e', '#881337', '#fb7185']
+      ];
+      const pal = palettes[(index - 1) % palettes.length];
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.55, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.arc(w * 0.75, h * 0.25, Math.min(w, h) * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(w * 0.22, h * 0.68, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.font = 'bold 34px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`ฉากที่ ${index}`, w / 2, h * 0.40);
+
+      if (speaker) {
+        ctx.fillStyle = '#fbcfe8';
+        ctx.font = '600 21px Prompt, sans-serif';
+        ctx.fillText(speaker, w / 2, h * 0.46);
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = '18px Prompt, sans-serif';
+      ctx.fillText(style, w / 2, h * 0.52);
+
+      return c.toDataURL('image/png');
+    }
+
+    async function generateStoryboard(silentMode = false) {
+      const apiKey = getApiKey();
+      const btn = document.getElementById('btnGenerateScript');
+      const topic = document.getElementById('topicInput').value.trim();
+      const style = document.getElementById('visualStyle').value;
+      const count = parseInt(document.getElementById('sceneCount').value, 10) || 4;
+
+      if (!topic) {
+        showToast('กรุณาใส่หัวข้อเรื่องราวก่อนครับ');
+        return;
+      }
+
+      if (!apiKey) {
+        buildDemoScenes();
+        if (!silentMode) {
+          showToast('สร้างสตอรี่บอร์ดและซาวด์เอฟเฟกต์ตัวอย่างเรียบร้อยแล้ว');
+          goStep(2);
+        }
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังเขียนบทและออกแบบเสียงด้วย Gemini...';
+
+      try {
+        const validSfxIds = SFX_PRESETS.map(p => p.id).join(', ');
+        const castInfo = castMembers.map(c => `- "${c.name}" (${c.role}): ${c.appearance}`).join('\n');
+
+        const prompt = `Create a ${count}-scene Thai short drama or storytelling storyboard about: "${topic}".
+Visual Style: ${style}.
+Characters (keep exact appearance DNA in prompts):
+${castInfo}
+
+Return ONLY valid JSON array of objects with exact keys:
+- "location": Thai scene setting/atmosphere
+- "speaker": exact character name from the Characters list
+- "emotion": Thai acting emotion/tone
+- "narration": natural spoken Thai dialogue or narration (1-2 sentences)
+- "subtitle": concise Thai on-screen caption (max 55 characters)
+- "camera": camera angle and movement in English
+- "sfxPreset": one of [${validSfxIds}] that best fits the scene action
+- "sfxPrompt": short Thai description of the sound effect for this scene
+- "imagePrompt": detailed English image generation prompt combining visual style, character Appearance DNA, scene action, lighting, and background (no text inside image)
+- "videoPrompt": detailed English AI video motion prompt describing character action, expression, and camera movement.`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('ไม่ได้รับข้อมูลจาก Gemini');
+
+        const parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
+
+        scenes = parsed.map((item, idx) => {
+          const validPreset = SFX_PRESETS.some(p => p.id === item.sfxPreset) ? item.sfxPreset : 'whoosh';
+          return {
+            id: idx + 1,
+            location: item.location || 'ฉากทั่วไป',
+            speaker: item.speaker || (castMembers[0]?.name || 'ผู้บรรยาย'),
+            emotion: item.emotion || 'ปกติ',
+            narration: item.narration || '',
+            subtitle: item.subtitle || '',
+            camera: item.camera || 'Medium shot',
+            sfxPreset: validPreset,
+            sfxPrompt: item.sfxPrompt || 'เสียงประกอบฉากอัตโนมัติ',
+            sfxUrl: null,
+            sfxBlob: null,
+            imagePrompt: item.imagePrompt || '',
+            videoPrompt: item.videoPrompt || item.imagePrompt || '',
+            imageDataUrl: createPlaceholderIllustration(idx + 1, item.subtitle || `ฉากที่ ${idx + 1}`, style, item.speaker)
+          };
+        });
+
+        if (!silentMode) {
+          showToast('สร้างบท สตอรี่บอร์ด และซาวด์เอฟเฟกต์สำเร็จ!');
+          goStep(2);
+        }
+      } catch (err) {
+        console.error(err);
+        buildDemoScenes();
+        if (!silentMode) {
+          showToast('ใช้ข้อมูลตัวอย่างแทนครับ');
+          goStep(2);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'สร้างเฉพาะบทและสตอรี่บอร์ด &rarr;';
+      }
+    }
+
+    function renderStoryboard() {
+      const container = document.getElementById('storyboardList');
+      container.innerHTML = '';
+
+      scenes.forEach((sc, idx) => {
+        const speakerOpts = castMembers.map(c =>
+          `<option value="${escapeAttr(c.name)}" ${sc.speaker === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+        ).join('');
+
+        const sfxOptions = SFX_PRESETS.map(p =>
+          `<option value="${p.id}" ${sc.sfxPreset === p.id ? 'selected' : ''}>${p.label}</option>`
+        ).join('');
+
+        const card = document.createElement('div');
+        card.className = 'scene-card';
+        card.innerHTML = `
+          <div class="scene-header">
+            <span class="scene-badge">ฉากที่ ${idx + 1} • ${escapeHtml(sc.speaker || '')} (${escapeHtml(sc.emotion || '')})</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="copyField(${idx}, 'imagePrompt', 'Image Prompt')">คัดลอก Image Prompt</button>
+              <button class="btn btn-secondary btn-sm" onclick="copyField(${idx}, 'videoPrompt', 'Video Prompt')">คัดลอก Video Prompt</button>
+              ${scenes.length > 1 ? `<button class="btn btn-secondary btn-sm" style="color:#f87171;" onclick="removeScene(${idx})">ลบ</button>` : ''}
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>ตัวละครผู้พูด</label>
+              <select onchange="updateSceneField(${idx}, 'speaker', this.value)">${speakerOpts}</select>
+            </div>
+            <div class="form-group">
+              <label>อารมณ์การแสดง</label>
+              <input type="text" value="${escapeAttr(sc.emotion || '')}" onchange="updateSceneField(${idx}, 'emotion', this.value)" />
+            </div>
+            <div class="form-group">
+              <label>สถานที่ / บรรยากาศ</label>
+              <input type="text" value="${escapeAttr(sc.location || '')}" onchange="updateSceneField(${idx}, 'location', this.value)" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>บทพูด / บทพากย์ภาษาไทย</label>
+              <textarea onchange="updateSceneField(${idx}, 'narration', this.value)">${escapeHtml(sc.narration)}</textarea>
+            </div>
+            <div>
+              <div class="form-group">
+                <label>ซับไตเติลบนหน้าจอ</label>
+                <input type="text" value="${escapeAttr(sc.subtitle)}" onchange="updateSceneField(${idx}, 'subtitle', this.value)" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>มุมกล้อง / การเคลื่อนไหว</label>
+                <input type="text" value="${escapeAttr(sc.camera)}" onchange="updateSceneField(${idx}, 'camera', this.value)" />
+              </div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="color:#fbbf24;">ประเภทซาวด์เอฟเฟกต์ (SFX Preset)</label>
+              <select onchange="updateSceneField(${idx}, 'sfxPreset', this.value)">
+                ${sfxOptions}
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="color:#fbbf24;">คำบรรยายซาวด์เอฟเฟกต์ (SFX Prompt ภาษาไทย)</label>
+              <input type="text" value="${escapeAttr(sc.sfxPrompt || '')}" onchange="updateSceneField(${idx}, 'sfxPrompt', this.value)" placeholder="เช่น เสียงลมพัดผ่าน หรือ เสียงติ๊งแจ้งเตือน..." />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Image Prompt (EN)</label>
+              <textarea style="min-height:58px;" onchange="updateSceneField(${idx}, 'imagePrompt', this.value)">${escapeHtml(sc.imagePrompt)}</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="color:#38bdf8;">Video Motion Prompt (EN - สำหรับ Google Flow / Veo)</label>
+              <textarea style="min-height:58px;" onchange="updateSceneField(${idx}, 'videoPrompt', this.value)">${escapeHtml(sc.videoPrompt || '')}</textarea>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateSceneField(idx, field, val) {
+      if (scenes[idx]) scenes[idx][field] = val;
+    }
+
+    function copyField(idx, field, label) {
+      const text = scenes[idx]?.[field] || '';
+      copyToClipboard(text, `คัดลอก ${label} ฉากที่ ${idx + 1} แล้ว`);
+    }
+
+    function copyProductionSheet() {
+      const topic = document.getElementById('topicInput').value.trim();
+      let sheet = `=== AI STORY STUDIO v3.0 PRODUCTION SHEET ===\nหัวข้อ: ${topic}\n\n`;
+      scenes.forEach((sc, i) => {
+        sheet += `[ฉากที่ ${i + 1}] สถานที่: ${sc.location} | ผู้พูด: ${sc.speaker} (${sc.emotion})\n`;
+        sheet += `บทพูด: ${sc.narration}\nซับไตเติล: ${sc.subtitle}\nมุมกล้อง: ${sc.camera}\n`;
+        sheet += `SFX: [${sc.sfxPreset}] ${sc.sfxPrompt}\n`;
+        sheet += `Image Prompt: ${sc.imagePrompt}\nVideo Prompt: ${sc.videoPrompt}\n\n`;
+      });
+      copyToClipboard(sheet, 'คัดลอกสคริปต์และ Prompt ทั้งเรื่องเรียบร้อยแล้ว!');
+    }
+
+    function copyToClipboard(text, msg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    function addEmptyScene() {
+      const n = scenes.length + 1;
+      const style = document.getElementById('visualStyle').value;
+      const speaker = castMembers[0]?.name || 'ผู้บรรยาย';
+      scenes.push({
+        id: n,
+        location: 'ฉากเพิ่มเติม',
+        speaker,
+        emotion: 'ปกติ',
+        narration: `เนื้อหาเพิ่มเติมในฉากที่ ${n}`,
+        subtitle: `ฉากที่ ${n}`,
+        camera: 'Medium shot',
+        sfxPreset: 'whoosh',
+        sfxPrompt: 'เสียงเปลี่ยนฉากนุ่มนวล',
+        sfxUrl: null,
+        sfxBlob: null,
+        imagePrompt: `${style}, detailed illustration scene ${n}`,
+        videoPrompt: `${style}, subtle camera movement scene ${n}`,
+        imageDataUrl: createPlaceholderIllustration(n, `ฉากที่ ${n}`, style, speaker)
+      });
+      renderStoryboard();
+    }
+
+    function removeScene(idx) {
+      scenes.splice(idx, 1);
+      renderStoryboard();
+    }
+
+    // =========================================================
+    // STEP 3: VISUALS + PER-SCENE SFX UI
+    // =========================================================
+    function renderVisualsGrid() {
+      const grid = document.getElementById('visualsGrid');
+      grid.innerHTML = '';
+
+      scenes.forEach((sc, idx) => {
+        const sfxOptions = SFX_PRESETS.map(p =>
+          `<option value="${p.id}" ${sc.sfxPreset === p.id ? 'selected' : ''}>${p.label}</option>`
+        ).join('');
+
+        const card = document.createElement('div');
+        card.className = 'media-card';
+        card.innerHTML = `
+          <div class="media-preview">
+            <img id="sceneImg-${idx}" src="${sc.imageDataUrl}" alt="Scene ${idx + 1}" />
+          </div>
+          <div class="media-body">
+            <div style="font-weight:600; font-size:0.9rem; color:#a5b4fc;">ฉากที่ ${idx + 1} (${escapeHtml(sc.speaker)}): ${escapeHtml(sc.subtitle)}</div>
+            <div style="display:flex; gap:6px;">
+              <button id="btnGenImg-${idx}" class="btn btn-primary btn-sm" style="flex:1;" onclick="generateSingleImage(${idx})">เจนภาพ AI</button>
+              <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer;">
+                อัปโหลดรูป
+                <input type="file" accept="image/*" style="display:none;" onchange="handleUploadImage(${idx}, event)" />
+              </label>
+            </div>
+
+            <!-- Per-Scene SFX Panel -->
+            <div class="sfx-box">
+              <div style="font-size:0.78rem; font-weight:600; color:#fbbf24; margin-bottom:6px;">ซาวด์เอฟเฟกต์ฉากที่ ${idx + 1} (SFX)</div>
+              <select style="padding:6px 8px; font-size:0.78rem; margin-bottom:6px;" onchange="updateSceneField(${idx}, 'sfxPreset', this.value)">
+                ${sfxOptions}
+              </select>
+              <input type="text" style="padding:6px 8px; font-size:0.78rem; margin-bottom:8px;" value="${escapeAttr(sc.sfxPrompt || '')}" onchange="updateSceneField(${idx}, 'sfxPrompt', this.value)" placeholder="คำบรรยายซาวด์เอฟเฟกต์..." />
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                <button class="btn btn-amber btn-sm" style="flex:1;" onclick="generateSceneSfx(${idx})">สร้าง SFX</button>
+                <button id="btnPlaySfx-${idx}" class="btn btn-secondary btn-sm" ${sc.sfxUrl ? '' : 'disabled'} onclick="previewSingleSfx(${idx})">ฟัง</button>
+                <a id="dlSfx-${idx}" class="btn btn-secondary btn-sm" style="${sc.sfxUrl ? '' : 'display:none;'}" href="${sc.sfxUrl || '#'}" download="sfx_scene_${idx + 1}.wav">.wav</a>
+                <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer;">
+                  อัปโหลด
+                  <input type="file" accept="audio/*" style="display:none;" onchange="handleUploadSfx(${idx}, event)" />
+                </label>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleUploadImage(idx, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        scenes[idx].imageDataUrl = e.target.result;
+        const imgEl = document.getElementById(`sceneImg-${idx}`);
+        if (imgEl) imgEl.src = e.target.result;
+        showToast(`อัปโหลดรูปฉากที่ ${idx + 1} เรียบร้อยแล้ว`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleUploadSfx(idx, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      scenes[idx].sfxUrl = url;
+      scenes[idx].sfxBlob = file;
+      renderVisualsGrid();
+      showToast(`อัปโหลดเสียง SFX ฉากที่ ${idx + 1} เรียบร้อยแล้ว`);
+    }
+
+    function handleUploadVoiceover(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      fullVoiceoverBlob = file;
+      fullVoiceoverUrl = URL.createObjectURL(file);
+      attachVoiceoverPlayer(fullVoiceoverUrl);
+      document.getElementById('ttsStatus').textContent = 'อัปโหลดเสียงพากย์เรียบร้อย';
+      showToast('อัปโหลดไฟล์เสียงพากย์เรียบร้อยแล้ว');
+    }
+
+    function handleUploadBgm(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      bgmBlob = file;
+      bgmUrl = URL.createObjectURL(file);
+      attachBgmPlayer(bgmUrl);
+      document.getElementById('bgmStatus').textContent = 'อัปโหลดเพลง BGM เรียบร้อย';
+      showToast('อัปโหลดไฟล์ดนตรีประกอบเรียบร้อยแล้ว');
+    }
+
+    async function generateSingleImage(idx) {
+      const apiKey = getApiKey();
+      const btn = document.getElementById(`btnGenImg-${idx}`);
+      const sc = scenes[idx];
+      if (!sc) return;
+
+      if (!apiKey) {
+        const style = document.getElementById('visualStyle').value;
+        sc.imageDataUrl = createPlaceholderIllustration(idx + 1, sc.subtitle, style, sc.speaker);
+        const imgEl = document.getElementById(`sceneImg-${idx}`);
+        if (imgEl) imgEl.src = sc.imageDataUrl;
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'กำลังสร้าง...';
+      }
+
+      try {
+        const ratio = document.getElementById('aspectRatio').value;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instances: [{ prompt: sc.imagePrompt }],
+            parameters: { sampleCount: 1, aspectRatio: ratio }
+          })
+        });
+
+        const data = await res.json();
+        const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+        if (!b64) throw new Error('ไม่สามารถสร้างภาพจาก API ได้');
+
+        sc.imageDataUrl = `data:image/png;base64,${b64}`;
+        const imgEl = document.getElementById(`sceneImg-${idx}`);
+        if (imgEl) imgEl.src = sc.imageDataUrl;
+      } catch (err) {
+        console.warn(`Scene ${idx + 1} image fallback:`, err);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'เจนภาพ AI';
+        }
+      }
+    }
+
+    async function generateAllImages() {
+      const btn = document.getElementById('btnGenAllImages');
+      btn.disabled = true;
+      btn.textContent = 'กำลังสร้างภาพทุกฉาก...';
+      for (let i = 0; i < scenes.length; i++) {
+        await generateSingleImage(i);
+      }
+      btn.disabled = false;
+      btn.textContent = 'สร้างภาพทุกฉากอัตโนมัติ';
+    }
+
+    // =========================================================
+    // TRACK 1: THAI VOICEOVER (MULTI-CHARACTER GEMINI TTS + FALLBACK)
+    // =========================================================
+    async function generateAllVoiceover() {
+      const apiKey = getApiKey();
+      const btn = document.getElementById('btnGenAudio');
+      const statusEl = document.getElementById('ttsStatus');
+      const totalSec = scenes.length * SCENE_DURATION_SEC;
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังสร้างเสียงพากย์...';
+      statusEl.textContent = 'กำลังประมวลผล...';
+
+      try {
+        if (apiKey) {
+          const sampleRate = 24000;
+          const offlineCtx = new OfflineAudioContext(1, totalSec * sampleRate, sampleRate);
+          const defaultVoice = document.getElementById('voiceSelect').value;
+          let createdAny = false;
+
+          for (let i = 0; i < scenes.length; i++) {
+            const sc = scenes[i];
+            if (!sc.narration.trim()) continue;
+            const castObj = castMembers.find(c => c.name === sc.speaker);
+            const voiceName = castObj?.voice || defaultVoice;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `พูดบทละครภาษาไทยด้วยอารมณ์ "${sc.emotion || 'เป็นธรรมชาติ'}": ${sc.narration}` }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: {
+                    voiceConfig: {
+                      prebuiltVoiceConfig: { voiceName }
+                    }
+                  }
+                }
+              })
+            });
+
+            const data = await res.json();
+            const inlineAudio = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+            if (inlineAudio?.data) {
+              const sceneBlob = pcmBase64ToWavBlob(inlineAudio.data, 24000);
+              const ab = await sceneBlob.arrayBuffer();
+              const decoded = await offlineCtx.decodeAudioData(ab);
+              const src = offlineCtx.createBufferSource();
+              src.buffer = decoded;
+              src.connect(offlineCtx.destination);
+              src.start(i * SCENE_DURATION_SEC);
+              createdAny = true;
+            }
+          }
+
+          if (createdAny) {
+            const mixedVoice = await offlineCtx.startRendering();
+            fullVoiceoverBlob = audioBufferToWavBlob(mixedVoice);
+            fullVoiceoverUrl = URL.createObjectURL(fullVoiceoverBlob);
+            attachVoiceoverPlayer(fullVoiceoverUrl);
+            statusEl.textContent = 'สร้างเสียงแยกตัวละคร Gemini TTS สำเร็จ';
+            return;
+          }
+        }
+
+        fullVoiceoverBlob = createSilentWavBlob(totalSec, 22050);
+        fullVoiceoverUrl = URL.createObjectURL(fullVoiceoverBlob);
+        attachVoiceoverPlayer(fullVoiceoverUrl);
+        statusEl.textContent = 'พร้อมเสียงพากย์เบราว์เซอร์ (โหมดทดลอง)';
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'เกิดข้อผิดพลาดในการสร้างเสียง';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'สร้างเสียงพากย์ทั้งเรื่อง';
+      }
+    }
+
+    function attachVoiceoverPlayer(url) {
+      const box = document.getElementById('audioResultBox');
+      const player = document.getElementById('fullAudioPlayer');
+      const dl = document.getElementById('downloadWavLink');
+      player.src = url;
+      player.playbackRate = parseFloat(document.getElementById('speechRate').value) || 1.0;
+      dl.href = url;
+      box.style.display = 'flex';
+      updateMixerVolumes();
+    }
+
+    // =========================================================
+    // TRACK 2: AI BGM SYNTHESIZER (WEB AUDIO OFFLINE RENDER)
+    // =========================================================
+    async function generateBgmTrack() {
+      const style = document.getElementById('bgmStyleStep3').value;
+      const statusEl = document.getElementById('bgmStatus');
+      const btn = document.getElementById('btnGenBgm');
+
+      if (style === 'None') {
+        bgmUrl = null;
+        bgmBlob = null;
+        document.getElementById('bgmPlayerBox').style.display = 'none';
+        document.getElementById('downloadBgmLink').style.display = 'none';
+        statusEl.textContent = 'ปิดดนตรีประกอบ (None)';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังสังเคราะห์ดนตรี...';
+      statusEl.textContent = 'กำลังสร้างแทร็กดนตรี...';
+
+      try {
+        const totalDuration = Math.max(10, scenes.length * SCENE_DURATION_SEC);
+        const sampleRate = 44100;
+        const offlineCtx = new OfflineAudioContext(2, totalDuration * sampleRate, sampleRate);
+
+        const configs = {
+          'Upbeat Tech & Info': { bpm: 120, roots: [261.63, 220.00, 174.61, 196.00], type: 'triangle', perc: true },
+          'Warm Acoustic Storytelling': { bpm: 92, roots: [261.63, 196.00, 220.00, 174.61], type: 'sine', perc: false },
+          'Cinematic Epic': { bpm: 100, roots: [146.83, 116.54, 174.61, 130.81], type: 'sawtooth', perc: true },
+          'Mystery & Suspense': { bpm: 80, roots: [130.81, 138.59, 123.47, 130.81], type: 'sine', perc: false },
+          'Lo-Fi Chill Beat': { bpm: 84, roots: [220.00, 174.61, 261.63, 196.00], type: 'sine', perc: true }
+        };
+
+        const cfg = configs[style] || configs['Warm Acoustic Storytelling'];
+        const beatDur = 60 / cfg.bpm;
+        const totalBeats = Math.ceil(totalDuration / beatDur);
+
+        const filter = offlineCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = style === 'Cinematic Epic' ? 1400 : 1800;
+        filter.connect(offlineCtx.destination);
+
+        for (let b = 0; b < totalBeats; b++) {
+          const t = b * beatDur;
+          const barIdx = Math.floor(b / 4) % cfg.roots.length;
+          const root = cfg.roots[barIdx];
+
+          if (b % 2 === 0) {
+            const osc = offlineCtx.createOscillator();
+            const gain = offlineCtx.createGain();
+            osc.type = cfg.type;
+            osc.frequency.setValueAtTime(root * 0.5, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.16, t + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, Math.min(totalDuration, t + beatDur * 1.9));
+            osc.connect(gain);
+            gain.connect(filter);
+            osc.start(t);
+            osc.stop(Math.min(totalDuration, t + beatDur * 1.95));
+          }
+
+          const chordIntervals = style === 'Mystery & Suspense' ? [1, 1.189, 1.414, 1.498] : [1, 1.25, 1.5, 1.875];
+          const noteFreq = root * chordIntervals[b % chordIntervals.length] * (b % 4 === 3 ? 2 : 1);
+          const melOsc = offlineCtx.createOscillator();
+          const melGain = offlineCtx.createGain();
+          melOsc.type = 'sine';
+          melOsc.frequency.setValueAtTime(noteFreq, t);
+          melGain.gain.setValueAtTime(0.001, t);
+          melGain.gain.linearRampToValueAtTime(0.09, t + 0.03);
+          melGain.gain.exponentialRampToValueAtTime(0.001, Math.min(totalDuration, t + beatDur * 0.85));
+          melOsc.connect(melGain);
+          melGain.connect(filter);
+          melOsc.start(t);
+          melOsc.stop(Math.min(totalDuration, t + beatDur * 0.9));
+
+          if (cfg.perc && b % 2 === 1) {
+            const bufferSize = sampleRate * 0.08;
+            const noiseBuffer = offlineCtx.createBuffer(1, bufferSize, sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.02));
+            }
+            const whiteNoise = offlineCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            const nGain = offlineCtx.createGain();
+            nGain.gain.setValueAtTime(0.05, t);
+            whiteNoise.connect(nGain);
+            nGain.connect(filter);
+            whiteNoise.start(t);
+          }
+        }
+
+        const renderedBuffer = await offlineCtx.startRendering();
+        bgmBlob = audioBufferToWavBlob(renderedBuffer);
+        bgmUrl = URL.createObjectURL(bgmBlob);
+        attachBgmPlayer(bgmUrl);
+        statusEl.textContent = `สร้างดนตรีแนว ${style} เรียบร้อย`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'ไม่สามารถสร้างดนตรีได้';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'สังเคราะห์ดนตรีประกอบอัตโนมัติ';
+      }
+    }
+
+    function attachBgmPlayer(url) {
+      const box = document.getElementById('bgmPlayerBox');
+      const player = document.getElementById('bgmAudioPlayer');
+      const dl = document.getElementById('downloadBgmLink');
+      player.src = url;
+      dl.href = url;
+      box.style.display = 'block';
+      dl.style.display = 'inline-flex';
+      updateMixerVolumes();
+    }
+
+    // =========================================================
+    // TRACK 3: PER-SCENE SFX SYNTHESIZER
+    // =========================================================
+    async function synthesizeSfxBlob(type) {
+      const sampleRate = 44100;
+      const duration = ['wind', 'footsteps', 'clock', 'heartbeat'].includes(type) ? 2.4 : 1.5;
+      const ctx = new OfflineAudioContext(1, Math.ceil(sampleRate * duration), sampleRate);
+
+      if (type === 'whoosh') {
+        const len = sampleRate * 1.1;
+        const buf = ctx.createBuffer(1, len, sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 2.5;
+        filter.frequency.setValueAtTime(180, 0);
+        filter.frequency.exponentialRampToValueAtTime(1600, 0.45);
+        filter.frequency.exponentialRampToValueAtTime(220, 1.05);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.01, 0);
+        gain.gain.linearRampToValueAtTime(0.65, 0.4);
+        gain.gain.exponentialRampToValueAtTime(0.001, 1.08);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+      } else if (type === 'pop') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, 0);
+        osc.frequency.exponentialRampToValueAtTime(1046.5, 0.12);
+        gain.gain.setValueAtTime(0.6, 0);
+        gain.gain.exponentialRampToValueAtTime(0.001, 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(0);
+        osc.stop(0.6);
+      } else if (type === 'heartbeat') {
+        for (let b = 0; b < 3; b++) {
+          [0, 0.22].forEach((offset, idx) => {
+            const t = b * 0.78 + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(idx === 0 ? 85 : 65, t);
+            osc.frequency.exponentialRampToValueAtTime(35, t + 0.14);
+            gain.gain.setValueAtTime(idx === 0 ? 0.75 : 0.55, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.18);
+          });
+        }
+      } else if (type === 'door') {
+        for (let k = 0; k < 3; k++) {
+          const t = k * 0.26;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(150, t);
+          osc.frequency.exponentialRampToValueAtTime(55, t + 0.12);
+          gain.gain.setValueAtTime(0.75, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        }
+      } else if (type === 'impact' || type === 'thunder') {
+        const len = sampleRate * 1.45;
+        const buf = ctx.createBuffer(1, len, sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * (type === 'impact' ? 0.2 : 0.45)));
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(type === 'impact' ? 620 : 420, 0);
+        filter.frequency.exponentialRampToValueAtTime(80, 1.4);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.85, 0);
+        gain.gain.exponentialRampToValueAtTime(0.001, 1.45);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+      } else if (type === 'engine') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(55, 0);
+        osc.frequency.linearRampToValueAtTime(135, 0.55);
+        osc.frequency.linearRampToValueAtTime(85, 1.35);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 340;
+
+        gain.gain.setValueAtTime(0.05, 0);
+        gain.gain.linearRampToValueAtTime(0.55, 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, 1.45);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(0);
+        osc.stop(1.48);
+      } else if (type === 'wind') {
+        const len = sampleRate * 2.3;
+        const buf = ctx.createBuffer(1, len, sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 4.0;
+        filter.frequency.setValueAtTime(320, 0);
+        filter.frequency.linearRampToValueAtTime(640, 1.1);
+        filter.frequency.linearRampToValueAtTime(280, 2.2);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.01, 0);
+        gain.gain.linearRampToValueAtTime(0.42, 0.8);
+        gain.gain.exponentialRampToValueAtTime(0.001, 2.3);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+      } else if (type === 'footsteps') {
+        for (let step = 0; step < 4; step++) {
+          const t = step * 0.48;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(130, t);
+          osc.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+          gain.gain.setValueAtTime(0.65, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.2);
+        }
+      } else if (type === 'sparkle') {
+        const freqs = [880, 1174.66, 1318.51, 1760, 2093];
+        freqs.forEach((f, idx) => {
+          const t = idx * 0.11;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.32, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.48);
+        });
+      } else if (type === 'clock') {
+        for (let tick = 0; tick < 5; tick++) {
+          const t = tick * 0.45;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(tick % 2 === 0 ? 950 : 760, t);
+          gain.gain.setValueAtTime(0.3, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.05);
+        }
+      } else if (type === 'shutter') {
+        [0, 0.11].forEach((t, idx) => {
+          const len = sampleRate * 0.07;
+          const buf = ctx.createBuffer(1, len, sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.015));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(idx === 0 ? 0.7 : 0.5, t);
+          src.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(t);
+        });
+      }
+
+      const rendered = await ctx.startRendering();
+      return audioBufferToWavBlob(rendered);
+    }
+
+    async function generateSceneSfx(idx) {
+      const sc = scenes[idx];
+      if (!sc) return;
+      const type = sc.sfxPreset || 'whoosh';
+      const blob = await synthesizeSfxBlob(type);
+      sc.sfxBlob = blob;
+      sc.sfxUrl = URL.createObjectURL(blob);
+      renderVisualsGrid();
+      showToast(`สร้างเสียง SFX ฉากที่ ${idx + 1} (${type}) เรียบร้อย`);
+    }
+
+    async function generateAllSfx() {
+      const btn = document.getElementById('btnGenAllSfx');
+      btn.disabled = true;
+      btn.textContent = 'กำลังสร้าง SFX ทุกฉาก...';
+      for (let i = 0; i < scenes.length; i++) {
+        const sc = scenes[i];
+        const blob = await synthesizeSfxBlob(sc.sfxPreset || 'whoosh');
+        sc.sfxBlob = blob;
+        sc.sfxUrl = URL.createObjectURL(blob);
+      }
+      renderVisualsGrid();
+      btn.disabled = false;
+      btn.textContent = 'สร้าง SFX ทุกฉากอัตโนมัติ';
+    }
+
+    function previewSingleSfx(idx) {
+      const sc = scenes[idx];
+      if (!sc?.sfxUrl) return;
+      const audio = new Audio(sc.sfxUrl);
+      audio.volume = (parseInt(document.getElementById('sfxVolumeStep3').value, 10) || 55) / 100;
+      audio.play().catch(() => {});
+    }
+
+    // =========================================================
+    // WAV ENCODING & OFFLINE 3-TRACK MIXER
+    // =========================================================
+    function audioBufferToWavBlob(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const samples = buffer.length;
+      const dataLength = samples * numChannels * 2;
+      const arrayBuffer = new ArrayBuffer(44 + dataLength);
+      const view = new DataView(arrayBuffer);
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataLength, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, dataLength, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const sample = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([arrayBuffer], { type: 'audio/wav' });
+    }
+
+    function pcmBase64ToWavBlob(base64, sampleRate) {
+      const binary = atob(base64);
+      const pcmLen = binary.length;
+      const buffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buffer);
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, pcmLen, true);
+
+      for (let i = 0; i < pcmLen; i++) {
+        view.setUint8(44 + i, binary.charCodeAt(i));
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function createSilentWavBlob(seconds, sampleRate) {
+      const numSamples = seconds * sampleRate;
+      const pcmLen = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buffer);
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, pcmLen, true);
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function writeString(view, offset, str) {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    }
+
+    async function renderMasterMixedAudioBuffer() {
+      const totalDuration = Math.max(5, scenes.length * SCENE_DURATION_SEC);
+      const sampleRate = 44100;
+      const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalDuration * sampleRate), sampleRate);
+
+      const voiceVol = (parseInt(document.getElementById('mixVoiceSlider').value, 10) || 100) / 100;
+      const bgmVol = (parseInt(document.getElementById('mixBgmSlider').value, 10) || 0) / 100;
+      const sfxVol = (parseInt(document.getElementById('mixSfxSlider').value, 10) || 0) / 100;
+
+      if (fullVoiceoverBlob && voiceVol > 0) {
+        try {
+          const ab = await fullVoiceoverBlob.arrayBuffer();
+          const decoded = await offlineCtx.decodeAudioData(ab);
+          const src = offlineCtx.createBufferSource();
+          src.buffer = decoded;
+          src.playbackRate.value = parseFloat(document.getElementById('speechRate').value) || 1.0;
+          const g = offlineCtx.createGain();
+          g.gain.value = voiceVol;
+          src.connect(g);
+          g.connect(offlineCtx.destination);
+          src.start(0);
+        } catch (e) { console.warn('Voice decode skip:', e); }
+      }
+
+      if (bgmBlob && bgmVol > 0) {
+        try {
+          const ab = await bgmBlob.arrayBuffer();
+          const decoded = await offlineCtx.decodeAudioData(ab);
+          const src = offlineCtx.createBufferSource();
+          src.buffer = decoded;
+          src.loop = true;
+          const g = offlineCtx.createGain();
+          g.gain.value = bgmVol;
+          src.connect(g);
+          g.connect(offlineCtx.destination);
+          src.start(0);
+          src.stop(totalDuration);
+        } catch (e) { console.warn('BGM decode skip:', e); }
+      }
+
+      if (sfxVol > 0) {
+        for (let i = 0; i < scenes.length; i++) {
+          const sc = scenes[i];
+          if (sc.sfxBlob) {
+            try {
+              const ab = await sc.sfxBlob.arrayBuffer();
+              const decoded = await offlineCtx.decodeAudioData(ab);
+              const src = offlineCtx.createBufferSource();
+              src.buffer = decoded;
+              const g = offlineCtx.createGain();
+              g.gain.value = sfxVol;
+              src.connect(g);
+              g.connect(offlineCtx.destination);
+              src.start(i * SCENE_DURATION_SEC);
+            } catch (e) { console.warn(`SFX scene ${i} decode skip:`, e); }
+          }
+        }
+      }
+
+      return await offlineCtx.startRendering();
+    }
+
+    async function downloadMasterMixedWav() {
+      const btn = document.getElementById('btnDownloadMixedWav');
+      btn.disabled = true;
+      btn.textContent = 'กำลังมิกซ์เสียงรวม...';
+      try {
+        const mixedBuf = await renderMasterMixedAudioBuffer();
+        const wavBlob = audioBufferToWavBlob(mixedBuf);
+        const url = URL.createObjectURL(wavBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ai_story_master_mix.wav';
+        a.click();
+        showToast('ดาวน์โหลดไฟล์เสียงมิกซ์รวม (.wav) เรียบร้อยแล้ว!');
+      } catch (err) {
+        console.error(err);
+        showToast('เกิดข้อผิดพลาดในการมิกซ์เสียงรวม');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ดาวน์โหลดไฟล์เสียงมิกซ์รวม (.wav)';
+      }
+    }
+
+    // =========================================================
+    // STEP 4: CANVAS PREVIEW & VIDEO EXPORT WITH MIXED AUDIO
+    // =========================================================
+    const loadedImages = {};
+
+    function resizeCanvas() {
+      const canvas = document.getElementById('previewCanvas');
+      const ratio = document.getElementById('aspectRatio').value;
+      if (ratio === '9:16') {
+        canvas.width = 540;
+        canvas.height = 960;
+      } else {
+        canvas.width = 960;
+        canvas.height = 540;
+      }
+    }
+
+    function getSceneImage(idx) {
+      const src = scenes[idx]?.imageDataUrl;
+      if (!src) return null;
+      if (loadedImages[src] && loadedImages[src].complete) return loadedImages[src];
+      const img = new Image();
+      img.src = src;
+      img.onload = () => drawCurrentFrame();
+      loadedImages[src] = img;
+      return img;
+    }
+
+    function drawFrameAtTime(elapsedSec) {
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const totalScenes = Math.max(1, scenes.length);
+      const sceneIdx = Math.min(totalScenes - 1, Math.floor(elapsedSec / SCENE_DURATION_SEC));
+      const sceneProgress = (elapsedSec % SCENE_DURATION_SEC) / SCENE_DURATION_SEC;
+      const sc = scenes[sceneIdx];
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, w, h);
+
+      const img = getSceneImage(sceneIdx);
+      if (img && img.complete && img.naturalWidth > 0) {
+        const zoomIn = sceneIdx % 2 === 0;
+        const scale = zoomIn ? (1.0 + sceneProgress * 0.12) : (1.12 - sceneProgress * 0.12);
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const canvasRatio = w / h;
+
+        let drawW, drawH;
+        if (imgRatio > canvasRatio) {
+          drawH = h * scale;
+          drawW = drawH * imgRatio;
+        } else {
+          drawW = w * scale;
+          drawH = drawW / imgRatio;
+        }
+        const offsetX = (w - drawW) / 2;
+        const offsetY = (h - drawH) / 2;
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      }
+
+      if (document.getElementById('toggleSubtitles').checked && sc?.subtitle) {
+        const subText = sc.subtitle;
+        const fontSize = w < 600 ? 25 : 29;
+        ctx.font = `600 ${fontSize}px Prompt, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const lines = wrapText(ctx, subText, w * 0.84);
+        const lineHeight = fontSize * 1.45;
+        const boxH = lines.length * lineHeight + 24;
+        const boxY = h - boxH - (w < 600 ? 68 : 40);
+
+        if (document.getElementById('toggleSpeakerTag').checked && sc.speaker) {
+          ctx.font = '600 16px Prompt, sans-serif';
+          const tagW = Math.min(w * 0.72, ctx.measureText(sc.speaker).width + 32);
+          const tagH = 30;
+          const tagY = boxY - tagH - 6;
+          ctx.fillStyle = 'rgba(99, 102, 241, 0.9)';
+          roundRect(ctx, (w - tagW) / 2, tagY, tagW, tagH, 8);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(sc.speaker, w / 2, tagY + tagH / 2);
+        }
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        roundRect(ctx, w * 0.06, boxY, w * 0.88, boxH, 14);
+        ctx.fill();
+
+        ctx.font = `600 ${fontSize}px Prompt, sans-serif`;
+        ctx.fillStyle = '#ffffff';
+        lines.forEach((line, i) => {
+          ctx.fillText(line, w / 2, boxY + 12 + lineHeight * (i + 0.5));
+        });
+      }
+    }
+
+    function drawCurrentFrame() {
+      drawFrameAtTime(0);
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const chars = Array.from(text);
+      const lines = [];
+      let current = '';
+      for (const ch of chars) {
+        const test = current + ch;
+        if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function togglePlayPreview() {
+      if (isPlaying) {
+        stopPreview();
+      } else {
+        startPreview();
+      }
+    }
+
+    function startPreview() {
+      if (scenes.length === 0) return;
+      isPlaying = true;
+      lastTriggeredSfxScene = -1;
+      document.getElementById('btnPlayPreview').textContent = 'หยุดชั่วคราว';
+      playStartTime = performance.now();
+      updateMixerVolumes();
+
+      const voiceEl = document.getElementById('fullAudioPlayer');
+      if (fullVoiceoverUrl && voiceEl) {
+        voiceEl.currentTime = 0;
+        voiceEl.play().catch(() => {});
+      }
+
+      const bgmEl = document.getElementById('bgmAudioPlayer');
+      if (bgmUrl && bgmEl) {
+        bgmEl.currentTime = 0;
+        bgmEl.loop = true;
+        bgmEl.play().catch(() => {});
+      }
+
+      if (!getApiKey() && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(scenes.map(s => s.narration).join(' '));
+        utter.lang = 'th-TH';
+        utter.rate = parseFloat(document.getElementById('speechRate').value) || 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+
+      const totalDuration = scenes.length * SCENE_DURATION_SEC;
+
+      function tick(now) {
+        if (!isPlaying) return;
+        const elapsed = (now - playStartTime) / 1000;
+        if (elapsed >= totalDuration) {
+          stopPreview();
+          drawFrameAtTime(0);
+          return;
+        }
+
+        const currentScene = Math.min(scenes.length - 1, Math.floor(elapsed / SCENE_DURATION_SEC));
+        if (currentScene !== lastTriggeredSfxScene) {
+          lastTriggeredSfxScene = currentScene;
+          triggerSceneSfxPlayback(currentScene);
+        }
+
+        drawFrameAtTime(elapsed);
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function triggerSceneSfxPlayback(idx) {
+      const sc = scenes[idx];
+      if (!sc?.sfxUrl) return;
+      const sfxVol = (parseInt(document.getElementById('mixSfxSlider').value, 10) || 0) / 100;
+      if (sfxVol <= 0) return;
+
+      const audio = new Audio(sc.sfxUrl);
+      audio.volume = sfxVol;
+      audio.play().catch(() => {});
+      activeSfxPlayers.push(audio);
+      audio.onended = () => {
+        activeSfxPlayers = activeSfxPlayers.filter(a => a !== audio);
+      };
+    }
+
+    function stopPreview() {
+      isPlaying = false;
+      document.getElementById('btnPlayPreview').textContent = 'เล่นพรีวิวพร้อมเสียงทั้งหมด';
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      const voiceEl = document.getElementById('fullAudioPlayer');
+      if (voiceEl) voiceEl.pause();
+
+      const bgmEl = document.getElementById('bgmAudioPlayer');
+      if (bgmEl) {
+        bgmEl.pause();
+        bgmEl.loop = false;
+      }
+
+      activeSfxPlayers.forEach(a => a.pause());
+      activeSfxPlayers = [];
+
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function restartPreview() {
+      stopPreview();
+      startPreview();
+    }
+
+    async function exportVideo() {
+      const btn = document.getElementById('btnExportVideo');
+      const statusEl = document.getElementById('exportStatus');
+      const canvas = document.getElementById('previewCanvas');
+
+      if (!window.MediaRecorder) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการบันทึกวิดีโออัตโนมัติ');
+        return;
+      }
+
+      stopPreview();
+      btn.disabled = true;
+      statusEl.textContent = 'กำลังมิกซ์เสียง 3 แทร็กและเรนเดอร์ไฟล์วิดีโอ กรุณารอสักครู่...';
+
+      try {
+        const totalDuration = scenes.length * SCENE_DURATION_SEC;
+
+        const mixedBuffer = await renderMasterMixedAudioBuffer();
+        const liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioDest = liveAudioCtx.createMediaStreamDestination();
+        const audioSource = liveAudioCtx.createBufferSource();
+        audioSource.buffer = mixedBuffer;
+        audioSource.connect(audioDest);
+
+        const canvasStream = canvas.captureStream(30);
+        const combinedTracks = [
+          ...canvasStream.getVideoTracks(),
+          ...audioDest.stream.getAudioTracks()
+        ];
+        const combinedStream = new MediaStream(combinedTracks);
+
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : 'video/webm';
+
+        const chunks = [];
+        const recorder = new MediaRecorder(combinedStream, { mimeType });
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          liveAudioCtx.close().catch(() => {});
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ai_story_video_with_audio.webm';
+          a.click();
+          btn.disabled = false;
+          statusEl.textContent = 'บันทึกไฟล์วิดีโอพร้อมเสียง ai_story_video_with_audio.webm เรียบร้อยแล้ว!';
+          showToast('ดาวน์โหลดวิดีโอพร้อมเสียงครบ 3 แทร็กเรียบร้อย!');
+        };
+
+        recorder.start();
+        audioSource.start(0);
+        const start = performance.now();
+
+        function renderLoop(now) {
+          const elapsed = (now - start) / 1000;
+          if (elapsed >= totalDuration) {
+            try { audioSource.stop(); } catch (_) {}
+            recorder.stop();
+            drawFrameAtTime(0);
+            return;
+          }
+          drawFrameAtTime(elapsed);
+          requestAnimationFrame(renderLoop);
+        }
+
+        requestAnimationFrame(renderLoop);
+      } catch (err) {
+        console.error(err);
+        btn.disabled = false;
+        statusEl.textContent = 'เกิดข้อผิดพลาดในการส่งออกวิดีโอ';
+        showToast('ไม่สามารถบันทึกวิดีโอได้ กรุณาลองใหม่อีกครั้ง');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
+```
